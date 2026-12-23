@@ -1,3 +1,13 @@
+# AWDL Control Plus
+
+Fork of [james-howard/AWDLControl](https://github.com/james-howard/AWDLControl) (MIT) with a **Game Apps** menu: pick any app to be treated as a game, so AWDL turns off while it is in front on Wi-Fi. Parsec and Moonlight are included by default.
+
+Differences from upstream: its own bundle IDs and signing team, and no Sparkle auto-updates. Quit and remove the original AWDL Control before using this one; running both makes them fight over AWDL. The download links below are for the original app.
+
+Build: `xcodebuild -project AWDLControl.xcodeproj -scheme AWDLControl -configuration Release -derivedDataPath build CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=Developer ID Application" build`
+
+---
+
 #  AWDL Control
 
 Apple Wireless Direct Link (AWDL) is a technology built in to macOS and iOS that supports AirDrop and Continuity features.

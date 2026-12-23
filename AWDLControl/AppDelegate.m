@@ -13,6 +13,7 @@
 #import <os/log.h>
 #import <ServiceManagement/ServiceManagement.h>
 #import <UserNotifications/UserNotifications.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 #define LOG OS_LOG_DEFAULT
 
@@ -25,6 +26,14 @@ typedef NS_ENUM(NSInteger, AWDLMode) {
 NSString *const DefaultsAWDLMode = @"AWDLMode";
 NSString *const DefaultsHideWithoutTerminating = @"HideWithoutTerminating";
 NSString *const DefaultsSendNotifications = @"SendNotifications";
+
+/// Apps treated as games even though their Info.plist doesn't say so (e.g. streaming clients).
+/// Managed from the "Game Apps" menu, or: defaults write com.designxdevelop.AWDLControl GameBundleIDs -array-add <bundle id>
+NSString *const DefaultsGameBundleIDs = @"GameBundleIDs";
+
+static NSArray<NSString *> *GameBundleIDs(void) {
+    return [[NSUserDefaults standardUserDefaults] stringArrayForKey:DefaultsGameBundleIDs] ?: @[];
+}
 
 @interface NSImage (MenuExtras)
 
@@ -79,6 +88,16 @@ NSString *const DefaultsSendNotifications = @"SendNotifications";
     [[[NSWorkspace sharedWorkspace] notificationCenter] addObserver:self selector:@selector(updateAutoAWDLMode) name:NSWorkspaceDidActivateApplicationNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(updateAutoAWDLMode) name:ReachabilityDidChangeNotification object:nil];
     self.reachability = [Reachability new];
+
+    // Seed once with a real write (not registerDefaults) so CLI -array-add keeps these.
+    if (![[NSUserDefaults standardUserDefaults] objectForKey:DefaultsGameBundleIDs]) {
+        [[NSUserDefaults standardUserDefaults] setObject:@[@"tv.parsec.www", @"com.moonlight-stream.Moonlight"] forKey:DefaultsGameBundleIDs];
+    }
+
+    NSMenuItem *gameApps = [[NSMenuItem alloc] initWithTitle:@"Game Apps" action:nil keyEquivalent:@""];
+    gameApps.submenu = [[NSMenu alloc] initWithTitle:@"Game Apps"];
+    gameApps.submenu.delegate = self;
+    [self.statusMenu insertItem:gameApps atIndex:[self.statusMenu indexOfItem:self.gameModeMenuItem] + 1];
 }
 
 - (void)applicationWillTerminate:(NSNotification *)aNotification {
@@ -106,7 +125,31 @@ NSString *const DefaultsSendNotifications = @"SendNotifications";
     return NO;
 }
 
+- (void)menuNeedsUpdate:(NSMenu *)menu {
+    if (menu == self.statusMenu) return;
+    [menu removeAllItems];
+    NSMenuItem *hint = [[NSMenuItem alloc] initWithTitle:@"Also counted as games (click to remove):" action:nil keyEquivalent:@""];
+    hint.enabled = NO;
+    [menu addItem:hint];
+    for (NSString *bundleID in GameBundleIDs()) {
+        NSURL *url = [[NSWorkspace sharedWorkspace] URLForApplicationWithBundleIdentifier:bundleID];
+        NSString *name = url ? [[NSFileManager defaultManager] displayNameAtPath:url.path].stringByDeletingPathExtension : bundleID;
+        NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:name action:@selector(removeGameApp:) keyEquivalent:@""];
+        item.target = self;
+        item.representedObject = bundleID;
+        item.state = NSControlStateValueOn;
+        item.toolTip = bundleID;
+        if (url) item.image = [[[NSWorkspace sharedWorkspace] iconForFile:url.path] menuItemImage];
+        [menu addItem:item];
+    }
+    [menu addItem:[NSMenuItem separatorItem]];
+    NSMenuItem *add = [[NSMenuItem alloc] initWithTitle:@"Add App\u2026" action:@selector(addGameApp:) keyEquivalent:@""];
+    add.target = self;
+    [menu addItem:add];
+}
+
 - (void)menuWillOpen:(NSMenu *)menu {
+    if (menu != self.statusMenu) return;
     self.hideMenuItem.hidden = !([NSEvent modifierFlags] & NSEventModifierFlagOption);
 }
 
@@ -140,6 +183,30 @@ NSString *const DefaultsSendNotifications = @"SendNotifications";
 
 - (IBAction)goUp:(id)sender {
     [self setAWDLMode:AWDLModeUp];
+}
+
+- (IBAction)addGameApp:(id)sender {
+    NSOpenPanel *panel = [NSOpenPanel openPanel];
+    panel.allowedContentTypes = @[UTTypeApplicationBundle];
+    panel.allowsMultipleSelection = YES;
+    panel.directoryURL = [NSURL fileURLWithPath:@"/Applications"];
+    panel.prompt = @"Add";
+    [NSApp activateIgnoringOtherApps:YES];
+    if ([panel runModal] != NSModalResponseOK) return;
+    NSMutableArray *ids = [GameBundleIDs() mutableCopy];
+    for (NSURL *url in panel.URLs) {
+        NSString *bundleID = [NSBundle bundleWithURL:url].bundleIdentifier;
+        if (bundleID && ![ids containsObject:bundleID]) [ids addObject:bundleID];
+    }
+    [[NSUserDefaults standardUserDefaults] setObject:ids forKey:DefaultsGameBundleIDs];
+    [self updateAutoAWDLMode];
+}
+
+- (IBAction)removeGameApp:(NSMenuItem *)sender {
+    NSMutableArray *ids = [GameBundleIDs() mutableCopy];
+    [ids removeObject:sender.representedObject];
+    [[NSUserDefaults standardUserDefaults] setObject:ids forKey:DefaultsGameBundleIDs];
+    [self updateAutoAWDLMode];
 }
 
 - (IBAction)showAbout:(id)sender {
@@ -189,21 +256,11 @@ NSString *const DefaultsSendNotifications = @"SendNotifications";
 
 // MARK: Mode Set
 
-/// Apps treated as games even though their Info.plist doesn't say so (e.g. streaming clients).
-/// Add more with: defaults write com.designxdevelop.AWDLControl ExtraGameBundleIDs -array-add <bundle id>
-// ponytail: built-ins hardcoded rather than registerDefaults, so -array-add can't silently drop them.
-BOOL IsExtraGameBundleID(NSString *bundleID) {
-    if (!bundleID) return NO;
-    NSArray *builtIn = @[@"tv.parsec.www", @"com.moonlight-stream.Moonlight"];
-    NSArray *extra = [[NSUserDefaults standardUserDefaults] stringArrayForKey:@"ExtraGameBundleIDs"] ?: @[];
-    return [builtIn containsObject:bundleID] || [extra containsObject:bundleID];
-}
-
 /// Returns the active game, or nil if the active app isn't a game.
 - (NSRunningApplication *)activeGame {
     NSRunningApplication *app = [[NSWorkspace sharedWorkspace] frontmostApplication];
 
-    if (IsExtraGameBundleID(app.bundleIdentifier)) {
+    if (app.bundleIdentifier && [GameBundleIDs() containsObject:app.bundleIdentifier]) {
         return app;
     }
 

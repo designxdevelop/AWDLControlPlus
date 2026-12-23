@@ -4,15 +4,15 @@
 <dict>
 	<key>AssociatedBundleIdentifiers</key>
 	<array>
-		<string>com.jh.AWDLControl</string>
+		<string>com.designxdevelop.AWDLControl</string>
 	</array>
 	<key>BundleProgram</key>
 	<string>Contents/MacOS/AWDLControlHelper</string>
 	<key>Label</key>
-	<string>com.jh.AWDLControl.Helper</string>
+	<string>com.designxdevelop.AWDLControl.Helper</string>
 	<key>MachServices</key>
 	<dict>
-		<key>com.jh.xpc.AWDLControl.Helper</key>
+		<key>com.designxdevelop.xpc.AWDLControl.Helper</key>
 		<true/>
 	</dict>
 </dict>

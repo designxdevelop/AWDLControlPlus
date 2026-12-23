@@ -73,7 +73,7 @@ NSString *const DefaultsSendNotifications = @"SendNotifications";
     _awdlEnabled = -1;
     _awdlMode = [[NSUserDefaults standardUserDefaults] integerForKey:DefaultsAWDLMode];
     _hideStatusItemWithoutTerminating = [[NSUserDefaults standardUserDefaults] boolForKey:DefaultsHideWithoutTerminating];
-    self.helperService = [SMAppService daemonServiceWithPlistName:@"com.jh.AWDLControl.Helper.plist"];
+    self.helperService = [SMAppService daemonServiceWithPlistName:@"com.designxdevelop.AWDLControl.Helper.plist"];
     [self updateHelperStatus];
 
     [[[NSWorkspace sharedWorkspace] notificationCenter] addObserver:self selector:@selector(updateAutoAWDLMode) name:NSWorkspaceDidActivateApplicationNotification object:nil];
@@ -189,9 +189,23 @@ NSString *const DefaultsSendNotifications = @"SendNotifications";
 
 // MARK: Mode Set
 
+/// Apps treated as games even though their Info.plist doesn't say so (e.g. streaming clients).
+/// Add more with: defaults write com.designxdevelop.AWDLControl ExtraGameBundleIDs -array-add <bundle id>
+// ponytail: built-ins hardcoded rather than registerDefaults, so -array-add can't silently drop them.
+BOOL IsExtraGameBundleID(NSString *bundleID) {
+    if (!bundleID) return NO;
+    NSArray *builtIn = @[@"tv.parsec.www", @"com.moonlight-stream.Moonlight"];
+    NSArray *extra = [[NSUserDefaults standardUserDefaults] stringArrayForKey:@"ExtraGameBundleIDs"] ?: @[];
+    return [builtIn containsObject:bundleID] || [extra containsObject:bundleID];
+}
+
 /// Returns the active game, or nil if the active app isn't a game.
 - (NSRunningApplication *)activeGame {
     NSRunningApplication *app = [[NSWorkspace sharedWorkspace] frontmostApplication];
+
+    if (IsExtraGameBundleID(app.bundleIdentifier)) {
+        return app;
+    }
 
     NSURL *bundleURL = [app bundleURL];
     if (!bundleURL) {
@@ -381,7 +395,7 @@ NSString *const DefaultsSendNotifications = @"SendNotifications";
 
 - (void)connectXPC {
     os_log_debug(LOG, "Connect XPC");
-    self.helperConnection = [[NSXPCConnection alloc] initWithMachServiceName:@"com.jh.xpc.AWDLControl.Helper" options:0];
+    self.helperConnection = [[NSXPCConnection alloc] initWithMachServiceName:@"com.designxdevelop.xpc.AWDLControl.Helper" options:0];
     self.helperConnection.remoteObjectInterface = [NSXPCInterface interfaceWithProtocol:@protocol(HelperProtocol)];
     self.helperConnection.interruptionHandler = ^{
         os_log_error(LOG, "Helper Connection Interrupted");

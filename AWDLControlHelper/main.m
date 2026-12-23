@@ -75,8 +75,8 @@ int main(int argc, const char * argv[]) {
         os_log(LOG, "AWDLControlHelper starting up");
 
         AWDLService *service = [AWDLService new];
-        NSXPCListener *listener = [[NSXPCListener alloc] initWithMachServiceName:@"com.jh.xpc.AWDLControl.Helper"];
-        [listener setConnectionCodeSigningRequirement:@"anchor apple generic and identifier \"com.jh.AWDLControl\" and certificate leaf[subject.OU] = H2Q5P3YR67"];
+        NSXPCListener *listener = [[NSXPCListener alloc] initWithMachServiceName:@"com.designxdevelop.xpc.AWDLControl.Helper"];
+        [listener setConnectionCodeSigningRequirement:@"anchor apple generic and identifier \"com.designxdevelop.AWDLControl\" and certificate leaf[subject.OU] = \"2CKK5ZNTJG\""];
         listener.delegate = service;
 
         [listener activate];

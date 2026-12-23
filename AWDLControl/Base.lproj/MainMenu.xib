@@ -28,7 +28,6 @@
             </connections>
         </customObject>
         <customObject id="YLy-65-1bz" customClass="NSFontManager"/>
-        <customObject id="GUd-kI-jfO" customClass="SPUStandardUpdaterController"/>
         <menu title="Main Menu" systemMenu="main" id="AYu-sK-qS6">
             <items>
                 <menuItem title="AWDLControl" id="1Xt-HY-uBw">
@@ -773,12 +772,6 @@ In order to operate AWDL Control must register a helper.</string>
                     <modifierMask key="keyEquivalentModifierMask"/>
                     <connections>
                         <action selector="showAbout:" target="Voe-Tx-rLC" id="s9e-ed-pKv"/>
-                    </connections>
-                </menuItem>
-                <menuItem title="Check for Updates…" image="gear.badge.checkmark" catalog="system" id="9E5-Vu-jUe">
-                    <modifierMask key="keyEquivalentModifierMask"/>
-                    <connections>
-                        <action selector="checkForUpdates:" target="GUd-kI-jfO" id="kJ6-yY-Zsu"/>
                     </connections>
                 </menuItem>
                 <menuItem isSeparatorItem="YES" id="BGr-7y-QD2"/>

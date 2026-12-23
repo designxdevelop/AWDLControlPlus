@@ -17,7 +17,7 @@ The app is signed and notarized, and it updates itself from this repo's releases
 
 ## Use
 
-Click the gear icon in the menu bar to pick a mode:
+Click the icon in the menu bar to pick a mode:
 
 * **Game Mode**: AWDL is off while a game, or an app on your Game Apps list, is in front and you're on Wi-Fi.
 * **AWDL On**: AWDL stays on, as on any Mac.

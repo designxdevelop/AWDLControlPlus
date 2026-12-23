@@ -28,6 +28,7 @@
             </connections>
         </customObject>
         <customObject id="YLy-65-1bz" customClass="NSFontManager"/>
+        <customObject id="GUd-kI-jfO" customClass="SPUStandardUpdaterController"/>
         <menu title="Main Menu" systemMenu="main" id="AYu-sK-qS6">
             <items>
                 <menuItem title="AWDLControl" id="1Xt-HY-uBw">
@@ -690,7 +691,7 @@
             </items>
             <point key="canvasLocation" x="200" y="121"/>
         </menu>
-        <window title="Welcome to AWDL Control" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" restorable="NO" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" id="QvC-M9-y7g">
+        <window title="Welcome to AWDL Control Plus" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" restorable="NO" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" id="QvC-M9-y7g">
             <windowStyleMask key="styleMask" titled="YES" closable="YES"/>
             <rect key="contentRect" x="773" y="420" width="359" height="324"/>
             <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1050"/>
@@ -707,9 +708,9 @@
 
 AWDL can cause lag spikes when playing online multiplayer games or when game streaming.
 
-AWDL Control automatically disables AWDL when the active application is a game, or, optionally, manually via the menu bar.
+AWDL Control Plus automatically disables AWDL when the active application is a game, or, optionally, manually via the menu bar.
 
-In order to operate AWDL Control must register a helper.</string>
+In order to operate AWDL Control Plus must register a helper.</string>
                             <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                             <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                         </textFieldCell>
@@ -717,7 +718,7 @@ In order to operate AWDL Control must register a helper.</string>
                     <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="fpJ-tF-pDh">
                         <rect key="frame" x="20" y="64" width="319" height="16"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                        <buttonCell key="cell" type="check" title="Start AWDL Control at Login" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="SHj-Kn-QD8">
+                        <buttonCell key="cell" type="check" title="Start AWDL Control Plus at Login" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="SHj-Kn-QD8">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                             <font key="font" metaFont="system"/>
                         </buttonCell>
@@ -768,20 +769,26 @@ In order to operate AWDL Control must register a helper.</string>
                     </connections>
                 </menuItem>
                 <menuItem isSeparatorItem="YES" id="jMc-E9-jhA"/>
-                <menuItem title="About AWDL Control" secondaryImage="info.circle" catalog="system" id="dNE-9b-www">
+                <menuItem title="About AWDL Control Plus" secondaryImage="info.circle" catalog="system" id="dNE-9b-www">
                     <modifierMask key="keyEquivalentModifierMask"/>
                     <connections>
                         <action selector="showAbout:" target="Voe-Tx-rLC" id="s9e-ed-pKv"/>
                     </connections>
                 </menuItem>
+                <menuItem title="Check for Updates…" image="gear.badge.checkmark" catalog="system" id="9E5-Vu-jUe">
+                    <modifierMask key="keyEquivalentModifierMask"/>
+                    <connections>
+                        <action selector="checkForUpdates:" target="GUd-kI-jfO" id="kJ6-yY-Zsu"/>
+                    </connections>
+                </menuItem>
                 <menuItem isSeparatorItem="YES" id="BGr-7y-QD2"/>
-                <menuItem title="Hide AWDL Control" image="app.dashed" catalog="system" hidden="YES" id="oNK-GR-1vw">
+                <menuItem title="Hide AWDL Control Plus" image="app.dashed" catalog="system" hidden="YES" id="oNK-GR-1vw">
                     <modifierMask key="keyEquivalentModifierMask"/>
                     <connections>
                         <action selector="hideWithoutTerminating:" target="Voe-Tx-rLC" id="37n-Wy-g50"/>
                     </connections>
                 </menuItem>
-                <menuItem title="Quit AWDL Control" image="xmark.app" catalog="system" id="ozA-O2-Hdo">
+                <menuItem title="Quit AWDL Control Plus" image="xmark.app" catalog="system" id="ozA-O2-Hdo">
                     <modifierMask key="keyEquivalentModifierMask"/>
                     <connections>
                         <action selector="terminate:" target="-2" id="EY4-Pf-5jN"/>

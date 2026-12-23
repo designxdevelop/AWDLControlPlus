@@ -78,6 +78,11 @@ static NSArray<NSString *> *GameBundleIDs(void) {
 @implementation AppDelegate
 
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
+    // Seed once with a real write (not registerDefaults) so CLI -array-add keeps these.
+    if (![[NSUserDefaults standardUserDefaults] objectForKey:DefaultsGameBundleIDs]) {
+        [[NSUserDefaults standardUserDefaults] setObject:@[@"tv.parsec.www", @"com.moonlight-stream.Moonlight"] forKey:DefaultsGameBundleIDs];
+    }
+
     self.window.delegate = self;
     _awdlEnabled = -1;
     _awdlMode = [[NSUserDefaults standardUserDefaults] integerForKey:DefaultsAWDLMode];
@@ -88,11 +93,6 @@ static NSArray<NSString *> *GameBundleIDs(void) {
     [[[NSWorkspace sharedWorkspace] notificationCenter] addObserver:self selector:@selector(updateAutoAWDLMode) name:NSWorkspaceDidActivateApplicationNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(updateAutoAWDLMode) name:ReachabilityDidChangeNotification object:nil];
     self.reachability = [Reachability new];
-
-    // Seed once with a real write (not registerDefaults) so CLI -array-add keeps these.
-    if (![[NSUserDefaults standardUserDefaults] objectForKey:DefaultsGameBundleIDs]) {
-        [[NSUserDefaults standardUserDefaults] setObject:@[@"tv.parsec.www", @"com.moonlight-stream.Moonlight"] forKey:DefaultsGameBundleIDs];
-    }
 
     NSMenuItem *gameApps = [[NSMenuItem alloc] initWithTitle:@"Game Apps" action:nil keyEquivalent:@""];
     gameApps.submenu = [[NSMenu alloc] initWithTitle:@"Game Apps"];
@@ -133,7 +133,8 @@ static NSArray<NSString *> *GameBundleIDs(void) {
     [menu addItem:hint];
     for (NSString *bundleID in GameBundleIDs()) {
         NSURL *url = [[NSWorkspace sharedWorkspace] URLForApplicationWithBundleIdentifier:bundleID];
-        NSString *name = url ? [[NSFileManager defaultManager] displayNameAtPath:url.path].stringByDeletingPathExtension : bundleID;
+        NSString *name = url ? [[NSFileManager defaultManager] displayNameAtPath:url.path] : bundleID;
+        if (url && [name.pathExtension isEqualToString:@"app"]) name = name.stringByDeletingPathExtension;
         NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:name action:@selector(removeGameApp:) keyEquivalent:@""];
         item.target = self;
         item.representedObject = bundleID;
@@ -211,7 +212,8 @@ static NSArray<NSString *> *GameBundleIDs(void) {
 
 - (IBAction)showAbout:(id)sender {
     [NSApp activateIgnoringOtherApps:YES];
-    [NSApp orderFrontStandardAboutPanel:nil];
+    // Empty build version: releases use one number for both, so "Version 1.1.0 (1.1.0)" would just repeat it.
+    [NSApp orderFrontStandardAboutPanelWithOptions:@{NSAboutPanelOptionApplicationName: @"AWDL Control Plus", NSAboutPanelOptionVersion: @""}];
 }
 
 - (IBAction)hideWithoutTerminating:(id)sender {
@@ -307,7 +309,7 @@ static NSArray<NSString *> *GameBundleIDs(void) {
 
     if (lastEnabled != enabled && (lastEnabled != -1 || enabled == 0) && self.hideStatusItemWithoutTerminating && [[NSUserDefaults standardUserDefaults] boolForKey:DefaultsSendNotifications]) {
         UNMutableNotificationContent *noteContent = [UNMutableNotificationContent new];
-        noteContent.title = @"AWDL Control";
+        noteContent.title = @"AWDL Control Plus";
         if (enabled == 1) {
             noteContent.subtitle = @"AirDrop & Continuity are now available";
         } else {

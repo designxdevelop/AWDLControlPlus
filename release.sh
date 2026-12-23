@@ -2,7 +2,7 @@
 # Build, sign and notarize a release, then upload it to GitHub as a draft:
 #   ./release.sh 1.2.0 "What changed"
 # Nothing reaches users until the draft is published. After that, installed copies update themselves:
-#   gh release edit v1.2.0 --draft=false
+#   gh release edit v1.2.0 -R designxdevelop/AWDLControlPlus --draft=false
 #
 # Needs, on this Mac: the Developer ID certificate, Xcode signed in to the team (Settings > Accounts),
 # the update-signing key in the login keychain, and gh signed in.

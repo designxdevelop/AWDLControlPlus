@@ -29,7 +29,7 @@ Removing the menu bar icon quits the app, so AWDL can't stay off without you not
 
 ## Uninstall
 
-Quit the app from its menu, then drag AWDLControlPlus.app to the Trash. That removes the helper too.
+Quit the app from its menu, move AWDLControlPlus.app to the Trash and empty it. The helper lives inside the app, so it goes too.
 
 ## Build from source
 

@@ -1,99 +1,55 @@
 # AWDL Control Plus
 
-Fork of [james-howard/AWDLControl](https://github.com/james-howard/AWDLControl) (MIT) with a **Game Apps** menu: pick any app to be treated as a game, so AWDL turns off while it is in front on Wi-Fi. Parsec and Moonlight are included by default.
+Turns off AWDL while you play or stream games over Wi-Fi, so it can't cause network lag spikes. It comes back on when you switch away.
 
-Differences from upstream: its own bundle IDs and signing team, and no Sparkle auto-updates. Quit and remove the original AWDL Control before using this one; running both makes them fight over AWDL. The download links below are for the original app.
+AWDL (Apple Wireless Direct Link) is the part of macOS behind AirDrop and Continuity. It makes your Wi-Fi hop between channels, which can show up as lag in online games and game streaming.
 
-Build: `xcodebuild -project AWDLControl.xcodeproj -scheme AWDLControl -configuration Release -derivedDataPath build CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=Developer ID Application" build`
+This is a fork of [AWDL Control](https://github.com/james-howard/AWDLControl) by James Howard. It adds a **Game Apps** menu, so apps that macOS doesn't treat as games can turn AWDL off too. Parsec and Moonlight are on the list from the start.
 
----
+## Install
 
-#  AWDL Control
+1. [Download the latest release](https://github.com/designxdevelop/AWDLControlPlus/releases/latest/download/AWDLControlPlus.zip) and unzip it. You need macOS 13 or later.
+2. Drag AWDLControlPlus.app to your Applications folder.
+3. If you use the original AWDL Control, quit it and move it to the Trash. If both are running, they fight over AWDL.
+4. Open AWDLControlPlus.app and click **Register Helper**. macOS asks for your approval.
 
-Apple Wireless Direct Link (AWDL) is a technology built in to macOS and iOS that supports AirDrop and Continuity features.
+The app is signed and notarized, and it updates itself from this repo's releases.
 
-AWDL can cause network lag spikes when playing online multiplayer games or when game streaming over WiFi. These spikes can be caused by background activity on your Mac, or they can even be caused by other nearby Apple devices!
+## Use
 
-AWDL Control is a Mac app that automatically disables AWDL when the active application is a game, and then automatically brings it back up when you quit the game or switch back to your desktop. This preserves the useful Apple ecosystem functionality that AWDL provides, while preventing network lag spikes in game when you don't need AirDrop or related features.
+Click the gear icon in the menu bar to pick a mode:
 
-## System Requirements
+* **Game Mode**: AWDL is off while a game, or an app on your Game Apps list, is in front and you're on Wi-Fi.
+* **AWDL On**: AWDL stays on, as on any Mac.
+* **AWDL Off**: AWDL stays off until you change it.
 
-macOS 13.0 or higher.
+To add an app, choose **Game Apps > Add App…**. To remove one, click it in the same menu.
 
-## Downloads
+Removing the menu bar icon quits the app, so AWDL can't stay off without you noticing. To hide the icon and keep the app running, hold Option while you click it and choose **Hide AWDL Control Plus**. Open the app from the Finder to bring the icon back.
 
-[Download Latest Release](https://github.com/james-howard/AWDLControl/releases/latest/download/AWDLControl.zip)
+## Uninstall
 
-## Installation
+Quit the app from its menu, then drag AWDLControlPlus.app to the Trash. That removes the helper too.
 
-1. Drag AWDLControl.app to your Mac's Applications folder.
-2. Launch AWDLControl.app and click on the "Register Helper" button to install.
-    * macOS will prompt you for Admin authorization to install the helper.
-3. (Optional) Configure AWDL Control to start at login time so it will always be running.
+## Build from source
 
-## How to Use
+You need Xcode and an Apple developer team. Pass your team ID; there's nothing to edit:
 
-Once AWDL Control is installed and its helper is registered, it lives in your Mac menu bar.
+```
+xcodebuild -project AWDLControl.xcodeproj -scheme AWDLControl -configuration Release -derivedDataPath build DEVELOPMENT_TEAM=YOURTEAMID build
+```
 
-AWDL Control has 3 modes:
+The helper runs as root, so it only accepts commands from an app signed by the team that built it.
 
-* Game Mode
-    - AWDL will be disabled when on WiFi and you are actively playing a game.
-* AWDL On
-    - Allow AWDL connections. This is the stock / out of the box Mac setting.
-* AWDL Off
-    - Suppress AWDL connections at all times. Useful if the app you're using is network latency sensitive, but isn't identifiable as a game.
+## Release
 
-## Uninstallation
+```
+./release.sh 1.2.0 "What changed"
+```
 
-1. If AWDL Control is running, click the AWDL Control menu bar icon and select "Quit".
-2. Drag AWDLControl.app from Applications to the Trash.
-3. There is no step 3. Yes, everything is totally gone including the helper!
+This builds, signs and notarizes the app, then uploads a draft release. Publishing the draft sends the update to everyone.
 
-## Pro Tips
-
-### Hide the menu bar item but leave the app running
-
-By default, if you remove the AWDL Control menu bar item, either by holding the Command key
-and dragging it out of the menu bar or using the macOS System Settings "Menu Bar" panel,
-AWDL Control will quit. This is by design so that the software is not inadvertently left
-suppressing AWDL without any visible indication.
-
-If you're a pro and won't forget that you have it running, hold the Option key and
-click the AWDL Control menu bar item and you will see the normally hidden 
-"Hide AWDL Control" menu item. This hides AWDL Control, but leaves it running in whatever
-mode it is in. To bring it back to the menu bar, double click the AWDL Control app
-from the Finder.
-
-## Feedback
-
-Please report bugs here on GitHub.
-
-Please send fan mail to jameshoward@mac.com
-
-## Contributing
-
-If you have an idea for a feature or a bug fix, please start with a
-[GitHub issue](https://github.com/james-howard/AWDLControl/issues)
-clearly describing the problem you're having or the improvement you'd
-like to make. Please write this yourself, don't prompt an AI to write it
-for you, that way your intent will be more clearly and concisely
-expressed.
-
-Once you've filed an issue, and it's been acknowledged as something I'd
-like to address in this project, if you have an implementation you'd
-like to contribute you can request collaborator status and you can then
-open a Pull Request.
-
-My goal with this project is to keep it small and limited in scope. This
-is by design in order to ensure that the code remains secure and the
-application is easy to use and understand by everyone.
-
-If you have a use case that's outside the scope I'm trying to address
-here, you're welcome to use your own fork of the project with your
-personal changes.
-
-## Technical Notes
+## How it works
 
 In older versions of macOS, running the following command in the Terminal could reliably disable AWDL:
 
@@ -103,39 +59,25 @@ sudo ifconfig awdl0 down
 
 In recent macOS, the system will automatically bring the `awdl0` interface back up, which limits the effectiveness of that command.
 
-AWDL Control efficiently automates keeping the `awdl0` interface down by monitoring network route changes and immediately bringing the interface back down if some other system component tries to bring it back up. Hat tip to [awdlkiller](https://github.com/jamestut/awdlkiller) by James Nugraha, which is a command line tool that originally implemented this idea!
+AWDL Control Plus efficiently automates keeping the `awdl0` interface down by monitoring network route changes and immediately bringing the interface back down if some other system component tries to bring it back up. Hat tip to [awdlkiller](https://github.com/jamestut/awdlkiller) by James Nugraha, which is a command line tool that originally implemented this idea!
 
 ### Helper Service
 
-The AWDL Control Helper is a new style bundled LaunchDaemon, registered with [SMAppService](https://developer.apple.com/documentation/servicemanagement/smappservice/daemon(plistname:)?language=objc). The big advantage of this compared to old style LaunchDaemons is the daemon and its launchd plist are part of the app bundle. This means the app can be relocated without issue, and uninstallation is as simple as dragging the app to the Trash without worrying about any orphaned plists or programs cluttering up the filesystem or, worse, still running in the background.
+The AWDL Control Plus Helper is a new style bundled LaunchDaemon, registered with [SMAppService](https://developer.apple.com/documentation/servicemanagement/smappservice/daemon(plistname:)?language=objc). The big advantage of this compared to old style LaunchDaemons is the daemon and its launchd plist are part of the app bundle. This means the app can be relocated without issue, and uninstallation is as simple as dragging the app to the Trash without worrying about any orphaned plists or programs cluttering up the filesystem or, worse, still running in the background.
 
 The helper daemon is necessary because elevated privileges are required to bring network interfaces up or down.
 
-The helper only runs when the main AWDL Control application with the user interface is also running. When you quit AWDL Control, the daemon brings `awdl0` back up, and exits itself. This means there is never any hidden background software running on your computer that you can't see. We just need the daemon for the elevated privileges.
+The helper only runs when the main AWDL Control Plus application with the user interface is also running. When you quit AWDL Control Plus, the daemon brings `awdl0` back up, and exits itself. This means there is never any hidden background software running on your computer that you can't see. We just need the daemon for the elevated privileges.
 
 The helper is intentionally as simple as possible to limit the risk of running code with elevated privileges. All it can do is bring `awdl0` up or hold it down. The rest of the app logic runs in the UI process.
 
 ### Game Mode
 
-AWDL Control uses approximately the same mechanism as macOS does to determine when to activate Game Mode. This means when the active application's Info.plist contains either:
+AWDL Control Plus uses approximately the same mechanism as macOS does to determine when to activate Game Mode. An app counts as a game when it is on your Game Apps list, or when its Info.plist contains either:
 
 * `LSApplicationCategoryType = "public.app-category.games"`
 * `LSSupportsGameMode = true`
 
-## Dear Apple
+## License
 
-I have an open feedback with you about the issue this app addresses.
-
-* FB22389467 - AWDL Channel Hopping can cause latency spikes
-* FB13512447 - WiFi background scans cause latency spikes
-
-Expanding macOS's Game Mode to limit any activity on the WiFi interface that can cause latency spikes would be a significant enhancement and would improve the viability of multiplayer gaming and game streaming on the Mac. AWDL is one culprit, but CoreLocation is also another major offender when doing WiFi scans for location in the background (e.g. for Calendar appointments with locations), as are WiFi scans for AP roaming. Game Mode already has a feature to reduce Gamepad latency over the Bluetooth radio, so it fits in well to consider what you can do to limit WiFi interruptions in games.
-
-Nothing would make me happier than to see Apple address this issue in macOS itself.
-
-## Alternatives to AWDL Control
-
-Look, I get it, nobody wants to install yet another utility, especially with a privileged helper, just to manage a shortcoming of macOS. Here are a couple of other ideas.
-
-* Run an Ethernet cable to your Mac. You're going to read this and not do it because complaining about lag is easier than physically moving your computer or drilling holes in your walls, but if you're serious about competitive games, you need Ethernet.
-* Set your 5GHz WiFi channel at your router to 149 (in the US) or 44 (in the EU). I'm not sure about other regions. This can reduce lag due to wireless channel hopping performed by AWDL. 
+[MIT](LICENSE.txt). Original app © James Howard.

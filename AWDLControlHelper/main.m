@@ -70,13 +70,16 @@
 
 @end
 
+// TEAM_ID comes from the DEVELOPMENT_TEAM build setting. Only an app signed by that team may talk to this root helper.
+_Static_assert(sizeof(TEAM_ID) == 11, "Set DEVELOPMENT_TEAM to your 10-character Apple team ID");
+
 int main(int argc, const char * argv[]) {
     @autoreleasepool {
         os_log(LOG, "AWDLControlHelper starting up");
 
         AWDLService *service = [AWDLService new];
         NSXPCListener *listener = [[NSXPCListener alloc] initWithMachServiceName:@"com.designxdevelop.xpc.AWDLControl.Helper"];
-        [listener setConnectionCodeSigningRequirement:@"anchor apple generic and identifier \"com.designxdevelop.AWDLControl\" and certificate leaf[subject.OU] = \"2CKK5ZNTJG\""];
+        [listener setConnectionCodeSigningRequirement:@"anchor apple generic and identifier \"com.designxdevelop.AWDLControl\" and certificate leaf[subject.OU] = \"" TEAM_ID "\""];
         listener.delegate = service;
 
         [listener activate];
